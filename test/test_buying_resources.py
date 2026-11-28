@@ -53,7 +53,7 @@ class TestBuyingResources(unittest.TestCase):
         phase = BuyingResources(
             self._boards([PlayerColor.RED, PlayerColor.BLUE])
         )
-        invalid_orders = [
+        invalid_orders: list[list[PlayerColor]] = [
             [],
             [PlayerColor.RED, PlayerColor.RED],
             [PlayerColor.RED],
@@ -155,7 +155,7 @@ class TestBuyingResources(unittest.TestCase):
         order = [PlayerColor.RED, PlayerColor.BLUE]
         phase = BuyingResources(self._boards(order))
 
-        inactive = {
+        inactive: dict[str, bool | list[str] | None] = {
             "is_active": False,
             "current_player": None,
             "remaining_players": [],
