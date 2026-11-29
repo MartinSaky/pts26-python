@@ -1,9 +1,10 @@
+from typing import Optional
+
 from power_grid.simple_types import Resource, RequestError
 from power_grid.power_plant import PowerPlant, PowerPlantNumber
 from power_grid.store_resources import StoreResources
 from power_grid.resource_market import ResourceMarket
 from power_grid.player_money import PlayerMoney
-from typing import Optional
 
 
 class PlayerRescources:
@@ -19,7 +20,8 @@ class PlayerRescources:
         self._market = market
         self._money = money
 
-    def removePowerPlant(self,ppn: PowerPlantNumber, removedResources: list[Resource])-> Optional[RequestError]:
+    def remove_power_plant(self,ppn: PowerPlantNumber, removed_resources: list[Resource]
+        )-> Optional[RequestError]:
         power_plants = self._power_plants.copy()
 
         #Finds correct power plant
@@ -34,7 +36,7 @@ class PlayerRescources:
         rescources = self._resources.copy()
 
         #removes rescources
-        for r in removedResources:
+        for r in removed_resources:
             try:
                 rescources.remove(r)
             except ValueError:
@@ -48,7 +50,7 @@ class PlayerRescources:
         self._power_plants.remove(found)
         return None
 
-    def numberOfConnectableCities(self) -> int:
+    def number_of_connectable_cities(self) -> int:
         result = 0
 
         for plant in self._power_plants:
@@ -56,7 +58,7 @@ class PlayerRescources:
         return result
 
 
-    def buyResources(self,resources: list[Resource]) -> Optional[RequestError]:
+    def buy_resources(self,resources: list[Resource]) -> Optional[RequestError]:
         #if there's not enough space in power plants
 
         if not self._store.can_store_resources(self._resources + resources, self._power_plants):
@@ -76,8 +78,8 @@ class PlayerRescources:
         self._resources += resources
         return None
 
-    def usePowerPlant(self, ppns: list[PowerPlantNumber],
-                      resourcesToBurn: list[Resource]) -> int | RequestError:
+    def use_power_plant(self, ppns: list[PowerPlantNumber],
+                      resources_to_burn: list[Resource]) -> int | RequestError:
 
         #each power plant can be used only once
         numbers = [ppn.number for ppn in ppns]
@@ -96,25 +98,25 @@ class PlayerRescources:
 
         #player must have all the resources he wants to burn
         resources = self._resources.copy()
-        for r in resourcesToBurn:
+        for r in resources_to_burn:
             try:
                 resources.remove(r)
             except ValueError:
                 return RequestError("player does not have these resources")
 
         #resources must match what the power plants need
-        if not self._canBurn(chosen, resourcesToBurn):
+        if not self._can_burn(chosen, resources_to_burn):
             return RequestError("resources do not match power plants")
 
         self._resources = resources
         return sum(plant.number_of_cities for plant in chosen)
 
-    def _canBurn(self, plants: list[PowerPlant], resourcesToBurn: list[Resource]) -> bool:
+    def _can_burn(self, plants: list[PowerPlant], resources_to_burn: list[Resource]) -> bool:
         needed = sum(plant.resource_amount for plant in plants)
-        if len(resourcesToBurn) != needed:
+        if len(resources_to_burn) != needed:
             return False
 
-        remaining = resourcesToBurn.copy()
+        remaining = resources_to_burn.copy()
 
         #power plants with one type of resource first
         for plant in plants:
