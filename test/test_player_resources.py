@@ -27,7 +27,7 @@ class ResourcePoolFake(InterfaceResourcePoolResourceMarket):
         return json.dumps("FakePool")
 
 
-class TestPlayerResources(unittest.TestCase):
+class TestPlayerResources(unittest.TestCase): # pylint: disable=too-many-public-methods
 
     def setUp(self) -> None:
         # coal plant: burns 2 coal, stores up to 4 coal, powers 2 cities

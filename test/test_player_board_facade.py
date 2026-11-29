@@ -5,6 +5,12 @@ import json
 import unittest
 from collections.abc import Sequence
 
+from test.blue_test_fakes import (
+    FakePlayerPowerPlants,
+    FakeResourceMarket,
+    FakeResourcePool,
+    FakeTowns,
+)
 from power_grid.player_board_facade import (
     PAYMENT_TABLE,
     PlayerBoardContext,
@@ -13,12 +19,6 @@ from power_grid.player_board_facade import (
 from power_grid.player_money import PlayerMoney
 from power_grid.power_plant import PowerPlant, PowerPlantNumber
 from power_grid.simple_types import PlayerColor, RequestError, Resource
-from test.blue_test_fakes import (
-    FakePlayerPowerPlants,
-    FakeResourceMarket,
-    FakeResourcePool,
-    FakeTowns,
-)
 
 
 class MutatingPlayerPowerPlants(FakePlayerPowerPlants):
@@ -103,14 +103,13 @@ class StrictListPlayerPowerPlants:
 
     def remove_power_plant(
         self, ppn: PowerPlantNumber, new_resources: list[Resource]
-    ) -> RequestError | None:
+    ) -> None:
         self.types_checked.append(isinstance(new_resources, list))
         self._plants = [
             plant
             for plant in self._plants
             if plant.number.number != ppn.number
         ]
-        return None
 
     def number_of_connectable_cities(self, resources: list[Resource]) -> int:
         self.types_checked.append(isinstance(resources, list))
