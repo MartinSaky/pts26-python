@@ -6,6 +6,13 @@ import unittest
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from test.blue_test_fakes import (
+    FakeAuctionPhase,
+    FakePowerPlantMarket,
+    FakeResourceMarket,
+    FakeTowns,
+    SimplePlayerBoardFake,
+)
 from power_grid.check_and_bump_step import CheckAndBumpStep
 from power_grid.game_controller import (
     GameBoardComponents,
@@ -19,13 +26,6 @@ from power_grid.simple_types import (
     PlayerColor,
     RequestError,
     Resource,
-)
-from test.blue_test_fakes import (
-    FakeAuctionPhase,
-    FakePowerPlantMarket,
-    FakeResourceMarket,
-    FakeTowns,
-    SimplePlayerBoardFake,
 )
 
 

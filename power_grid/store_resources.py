@@ -17,7 +17,7 @@ class StoreResources:
                 capacity = plant.resource_amount * 2
                 resource_type = plant.accepted_resources[0]
 
-                for i in range(capacity):
+                for _ in range(capacity):
 
                     if resource_type in remaining:
                         remaining.remove(resource_type)
@@ -29,7 +29,7 @@ class StoreResources:
 
                 capacity = plant.resource_amount * 2
 
-                for i in range(capacity):
+                for _ in range(capacity):
 
                     for resource_type in plant.accepted_resources:
 
@@ -38,8 +38,4 @@ class StoreResources:
                             break
 
         #nezostali suroviny, vsetky sa zmestili
-        if len(remaining) == 0:
-            return True
-        else:
-            return False
-    
+        return len(remaining) == 0

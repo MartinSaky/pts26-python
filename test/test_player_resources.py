@@ -27,7 +27,7 @@ class ResourcePoolFake(InterfaceResourcePoolResourceMarket):
         return json.dumps("FakePool")
 
 
-class TestPlayerResources(unittest.TestCase):
+class TestPlayerResources(unittest.TestCase): # pylint: disable=too-many-public-methods
 
     def setUp(self) -> None:
         # coal plant: burns 2 coal, stores up to 4 coal, powers 2 cities
@@ -53,25 +53,25 @@ class TestPlayerResources(unittest.TestCase):
         return PlayerRescources(resources, self.plants, StoreResources(),
                                 self.market, self.money)
 
-    # ---------- numberOfConnectableCities ----------
+    # ---------- number_of_connectable_cities ----------
 
     def test_connectable_cities(self) -> None:
         player = self.make_player([])
 
-        self.assertEqual(player.numberOfConnectableCities(), 6)
+        self.assertEqual(player.number_of_connectable_cities(), 6)
 
     def test_connectable_cities_no_power_plants(self) -> None:
         self.plants = []
         player = self.make_player([])
 
-        self.assertEqual(player.numberOfConnectableCities(), 0)
+        self.assertEqual(player.number_of_connectable_cities(), 0)
 
-    # ---------- buyResources ----------
+    # ---------- buy_resources ----------
 
     def test_buy_resources(self) -> None:
         player = self.make_player([])
 
-        result = player.buyResources([Resource.COAL, Resource.COAL])
+        result = player.buy_resources([Resource.COAL, Resource.COAL])
 
         self.assertIsNone(result)
         self.assertEqual(player._resources, [Resource.COAL, Resource.COAL])
@@ -81,7 +81,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_buy_resources_adds_to_existing(self) -> None:
         player = self.make_player([Resource.OIL])
 
-        result = player.buyResources([Resource.COAL])
+        result = player.buy_resources([Resource.COAL])
 
         self.assertIsNone(result)
         self.assertEqual(player._resources, [Resource.OIL, Resource.COAL])
@@ -90,7 +90,7 @@ class TestPlayerResources(unittest.TestCase):
         # coal plant + hybrid plant can store 8 coal together
         player = self.make_player(4 * [Resource.COAL])
 
-        result = player.buyResources(4 * [Resource.COAL])
+        result = player.buy_resources(4 * [Resource.COAL])
 
         self.assertIsNone(result)
         self.assertEqual(len(player._resources), 8)
@@ -98,7 +98,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_buy_resources_not_enough_space(self) -> None:
         player = self.make_player(8 * [Resource.COAL])
 
-        result = player.buyResources([Resource.COAL])
+        result = player.buy_resources([Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(len(player._resources), 8)
@@ -108,7 +108,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_buy_resources_wrong_type(self) -> None:
         player = self.make_player([])
 
-        result = player.buyResources([Resource.URANIUM])
+        result = player.buy_resources([Resource.URANIUM])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(player._resources, [])
@@ -120,7 +120,7 @@ class TestPlayerResources(unittest.TestCase):
             {step: {resource: 0 for resource in Resource} for step in (1, 2, 3)})
         player = self.make_player([])
 
-        result = player.buyResources([Resource.COAL, Resource.COAL])
+        result = player.buy_resources([Resource.COAL, Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(player._resources, [])
@@ -131,7 +131,7 @@ class TestPlayerResources(unittest.TestCase):
         self.money = PlayerMoney(PlayerColor.RED, 2)
         player = self.make_player([])
 
-        result = player.buyResources(3 * [Resource.COAL])
+        result = player.buy_resources(3 * [Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(player._resources, [])
@@ -142,17 +142,17 @@ class TestPlayerResources(unittest.TestCase):
         self.money = PlayerMoney(PlayerColor.RED, 3)
         player = self.make_player([])
 
-        result = player.buyResources(3 * [Resource.COAL])
+        result = player.buy_resources(3 * [Resource.COAL])
 
         self.assertIsNone(result)
         self.assertEqual(self.money.current_money, 0)
 
-    # ---------- removePowerPlant ----------
+    # ---------- remove_power_plant ----------
 
     def test_remove_power_plant(self) -> None:
         player = self.make_player([Resource.OIL])
 
-        result = player.removePowerPlant(PowerPlantNumber(10), [])
+        result = player.remove_power_plant(PowerPlantNumber(10), [])
 
         self.assertIsNone(result)
         self.assertNotIn(self.coal_plant, player._power_plants)
@@ -163,7 +163,7 @@ class TestPlayerResources(unittest.TestCase):
         # 8 coal fill both plants, after removing coal plant only 4 fit
         player = self.make_player(8 * [Resource.COAL])
 
-        result = player.removePowerPlant(PowerPlantNumber(10), 4 * [Resource.COAL])
+        result = player.remove_power_plant(PowerPlantNumber(10), 4 * [Resource.COAL])
 
         self.assertIsNone(result)
         self.assertEqual(player._resources, 4 * [Resource.COAL])
@@ -172,7 +172,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_remove_power_plant_not_owned(self) -> None:
         player = self.make_player([])
 
-        result = player.removePowerPlant(PowerPlantNumber(99), [])
+        result = player.remove_power_plant(PowerPlantNumber(99), [])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(len(player._power_plants), 3)
@@ -180,7 +180,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_remove_power_plant_resources_not_owned(self) -> None:
         player = self.make_player([Resource.COAL])
 
-        result = player.removePowerPlant(PowerPlantNumber(10), [Resource.OIL])
+        result = player.remove_power_plant(PowerPlantNumber(10), [Resource.OIL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(player._resources, [Resource.COAL])
@@ -189,18 +189,18 @@ class TestPlayerResources(unittest.TestCase):
     def test_remove_power_plant_not_enough_discarded(self) -> None:
         player = self.make_player(8 * [Resource.COAL])
 
-        result = player.removePowerPlant(PowerPlantNumber(10), 2 * [Resource.COAL])
+        result = player.remove_power_plant(PowerPlantNumber(10), 2 * [Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(len(player._resources), 8)
         self.assertEqual(len(player._power_plants), 3)
 
-    # ---------- usePowerPlant ----------
+    # ---------- use_power_plant ----------
 
     def test_use_power_plant(self) -> None:
         player = self.make_player([Resource.COAL, Resource.COAL, Resource.OIL])
 
-        result = player.usePowerPlant([PowerPlantNumber(10)],
+        result = player.use_power_plant([PowerPlantNumber(10)],
                                       [Resource.COAL, Resource.COAL])
 
         self.assertEqual(result, 2)
@@ -209,7 +209,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_hybrid_power_plant_mixed(self) -> None:
         player = self.make_player([Resource.COAL, Resource.OIL])
 
-        result = player.usePowerPlant([PowerPlantNumber(13)],
+        result = player.use_power_plant([PowerPlantNumber(13)],
                                       [Resource.OIL, Resource.COAL])
 
         self.assertEqual(result, 3)
@@ -218,14 +218,14 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_wind_power_plant(self) -> None:
         player = self.make_player([])
 
-        result = player.usePowerPlant([PowerPlantNumber(18)], [])
+        result = player.use_power_plant([PowerPlantNumber(18)], [])
 
         self.assertEqual(result, 1)
 
     def test_use_multiple_power_plants(self) -> None:
         player = self.make_player(3 * [Resource.COAL] + [Resource.OIL])
 
-        result = player.usePowerPlant(
+        result = player.use_power_plant(
             [PowerPlantNumber(10), PowerPlantNumber(13), PowerPlantNumber(18)],
             [Resource.OIL, Resource.COAL, Resource.COAL, Resource.COAL])
 
@@ -235,7 +235,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_no_power_plants(self) -> None:
         player = self.make_player([Resource.COAL])
 
-        result = player.usePowerPlant([], [])
+        result = player.use_power_plant([], [])
 
         self.assertEqual(result, 0)
         self.assertEqual(player._resources, [Resource.COAL])
@@ -243,7 +243,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_power_plant_twice(self) -> None:
         player = self.make_player(4 * [Resource.COAL])
 
-        result = player.usePowerPlant([PowerPlantNumber(10), PowerPlantNumber(10)],
+        result = player.use_power_plant([PowerPlantNumber(10), PowerPlantNumber(10)],
                                       4 * [Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
@@ -252,7 +252,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_power_plant_not_owned(self) -> None:
         player = self.make_player(2 * [Resource.COAL])
 
-        result = player.usePowerPlant([PowerPlantNumber(99)], 2 * [Resource.COAL])
+        result = player.use_power_plant([PowerPlantNumber(99)], 2 * [Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(len(player._resources), 2)
@@ -260,7 +260,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_power_plant_resources_not_owned(self) -> None:
         player = self.make_player([Resource.COAL])
 
-        result = player.usePowerPlant([PowerPlantNumber(10)], 2 * [Resource.COAL])
+        result = player.use_power_plant([PowerPlantNumber(10)], 2 * [Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(player._resources, [Resource.COAL])
@@ -268,7 +268,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_power_plant_too_few_resources(self) -> None:
         player = self.make_player(2 * [Resource.COAL])
 
-        result = player.usePowerPlant([PowerPlantNumber(10)], [Resource.COAL])
+        result = player.use_power_plant([PowerPlantNumber(10)], [Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(len(player._resources), 2)
@@ -276,7 +276,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_power_plant_too_many_resources(self) -> None:
         player = self.make_player(3 * [Resource.COAL])
 
-        result = player.usePowerPlant([PowerPlantNumber(10)], 3 * [Resource.COAL])
+        result = player.use_power_plant([PowerPlantNumber(10)], 3 * [Resource.COAL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(len(player._resources), 3)
@@ -284,7 +284,7 @@ class TestPlayerResources(unittest.TestCase):
     def test_use_power_plant_wrong_resource(self) -> None:
         player = self.make_player(2 * [Resource.OIL])
 
-        result = player.usePowerPlant([PowerPlantNumber(10)], 2 * [Resource.OIL])
+        result = player.use_power_plant([PowerPlantNumber(10)], 2 * [Resource.OIL])
 
         self.assertIsInstance(result, RequestError)
         self.assertEqual(player._resources, 2 * [Resource.OIL])
@@ -293,7 +293,7 @@ class TestPlayerResources(unittest.TestCase):
         # hybrid could take oil, but coal plant gets no coal
         player = self.make_player(4 * [Resource.OIL])
 
-        result = player.usePowerPlant([PowerPlantNumber(10), PowerPlantNumber(13)],
+        result = player.use_power_plant([PowerPlantNumber(10), PowerPlantNumber(13)],
                                       4 * [Resource.OIL])
 
         self.assertIsInstance(result, RequestError)
@@ -303,7 +303,7 @@ class TestPlayerResources(unittest.TestCase):
         player = self.make_player(2 * [Resource.COAL])
         to_burn = 2 * [Resource.COAL]
 
-        player.usePowerPlant([PowerPlantNumber(10)], to_burn)
+        player.use_power_plant([PowerPlantNumber(10)], to_burn)
 
         self.assertEqual(to_burn, 2 * [Resource.COAL])
 

@@ -18,10 +18,10 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
 
         sklad = self.storage_space.copy()
 
-        for i in range(len(resources)):
+        for _, resource in enumerate(resources):
 
-            if resources[i] in sklad:
-                sklad.remove(resources[i])
+            if resource in sklad:
+                sklad.remove(resource)
 
             else:
                 return False
@@ -33,8 +33,8 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
 
         if self.can_take_resources_from_storage_space(resources):
 
-            for i in range(len(resources)):
-                self.storage_space.remove(resources[i])
+            for _, resource in enumerate(resources):
+                self.storage_space.remove(resource)
 
         else:
             assert False, "Not enough resources"
@@ -44,21 +44,21 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
 
         vysledok = []
 
-        for i in range(len(resources)):
+        for _, resource in enumerate(resources):
 
-            if resources[i] in self.resources:
+            if resource in self.resources:
 
-                self.resources.remove(resources[i])
-                vysledok.append(resources[i])
+                self.resources.remove(resource)
+                vysledok.append(resource)
 
         return vysledok
 
     #Pridanie surovin do zasoby
     def put_resources(self, resources: list[Resource]) -> None:
 
-        for i in range(len(resources)):
+        for _, resource in enumerate(resources):
 
-            self.resources.append(resources[i])
+            self.resources.append(resource)
 
     #Textovy vypis zasob
     def to_string(self) -> str:
@@ -66,11 +66,11 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
         suroviny = []
         sklad = []
 
-        for i in range(len(self.resources)):
-            suroviny.append(self.resources[i].name)
+        for _, resource in enumerate(self.resources):
+            suroviny.append(resource.name)
 
-        for i in range(len(self.storage_space)):
-            sklad.append(self.storage_space[i].name)
+        for _, space in enumerate(self.storage_space):
+            sklad.append(space.name)
 
         vysledok = {
             "resources": suroviny,
